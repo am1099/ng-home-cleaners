@@ -419,12 +419,6 @@
                                 <span wire:loading.remove wire:target="submitViaWhatsApp">Book via WhatsApp</span>
                                 <span wire:loading wire:target="submitViaWhatsApp">Saving…</span>
                             </button>
-                            @if (filled($this->whatsappFallbackUrl))
-                                <p class="basis-full text-sm leading-snug text-ink-muted">
-                                    {{ $this->whatsappNotice }}
-                                    <a href="{{ $this->whatsappFallbackUrl }}" class="font-semibold text-brand-800 underline underline-offset-2">Open WhatsApp</a>
-                                </p>
-                            @endif
                             <button
                                 type="button"
                                 wire:click.prevent="submit"
@@ -436,9 +430,10 @@
                                 <span wire:loading.remove wire:target="submit">Email my estimate request</span>
                                 <span wire:loading wire:target="submit">Sending…</span>
                             </button>
+                            @include('livewire.partials.quote-lead-saved', ['tone' => 'light', 'class' => 'basis-full'])
                         </div>
                         <p class="mt-3 text-sm text-ink-muted">
-                            Book via WhatsApp opens a chat with your clean, rooms and guide price already filled in. Prefer email? Use Email my estimate request. A short walkthrough video is best sent on WhatsApp — we do not accept video uploads on this form.
+                            Book via WhatsApp opens a chat that starts with your name and quote reference. Prefer email? Use Email my estimate request. A short walkthrough video is best sent on WhatsApp — we do not accept video uploads on this form.
                         </p>
                     </section>
                 </div>
@@ -496,8 +491,14 @@
                 return;
             }
 
-            if (window.ngTrack) {
-                window.ngTrack('quote_whatsapp_clicked', { location: 'quote_form' });
+            const transactionId = payload?.transactionId || null;
+
+            if (transactionId && window.ngTrack) {
+                window.ngTrack('quote_lead_saved', {
+                    transaction_id: transactionId,
+                    value: 1.0,
+                    currency: 'GBP',
+                });
             }
 
             let consent = null;
@@ -521,12 +522,17 @@
                 })], { type: 'application/json' }));
             }
 
-            window.location.assign(url);
+            const opened = window.open(url, '_blank', 'noopener,noreferrer');
+
+            if (!opened && window.matchMedia('(max-width: 63.999rem)').matches) {
+                window.location.assign(url);
+            }
         });
 
         $wire.on('estimate-validation-failed', () => {
             queueMicrotask(() => {
-                const el = document.querySelector('[aria-invalid="true"], .ng-estimate-form .text-red-700');
+                const el = [...document.querySelectorAll('[aria-invalid="true"], .ng-estimate-form .text-red-700')]
+                    .find((node) => node.getClientRects().length > 0);
                 el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
         });

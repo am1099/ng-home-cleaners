@@ -54,6 +54,15 @@ return [
     ),
 
     /*
+    | Fired once a quote lead is saved (name and mobile captured), before
+    | WhatsApp opens. transaction_id is the public lead reference.
+    */
+    'google_ads_lead_send_to' => env(
+        'GOOGLE_ADS_LEAD_SEND_TO',
+        'AW-18369596770/TV4rCKS9u8cdEOKap7dE',
+    ),
+
+    /*
     | Offline conversion action for a confirmed booking. Must match the
     | Google Ads conversion action name exactly. Empty disables the export.
     */

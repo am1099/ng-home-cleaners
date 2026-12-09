@@ -73,7 +73,7 @@ class CrmLeadsCustomersTest extends TestCase
             ->assertSee('Single website price (beds & baths)');
     }
 
-    public function test_short_whatsapp_lead_without_contact_details_shows_clearly_in_crm(): void
+    public function test_short_whatsapp_lead_with_name_and_mobile_shows_in_crm(): void
     {
         $regular = Service::query()->where('slug', 'regular-clean')->firstOrFail();
 
@@ -81,30 +81,33 @@ class CrmLeadsCustomersTest extends TestCase
             ->set('serviceId', $regular->id)
             ->set('bedrooms', 2)
             ->set('bathrooms', 1)
+            ->set('fullName', 'Sam Patel')
+            ->set('phone', '07503651476')
             ->call('submitViaWhatsApp')
             ->assertHasNoErrors();
 
         $lead = QuoteRequest::query()->firstOrFail();
 
-        $this->assertNull($lead->first_name);
-        $this->assertNull($lead->phone);
-        $this->assertNull($lead->postcode);
-        $this->assertSame('WhatsApp lead', $lead->displayName());
+        $this->assertSame('Sam', $lead->first_name);
+        $this->assertSame('Patel', $lead->last_name);
+        $this->assertSame('07503 651476', $lead->phone);
+        $this->assertSame('Sam Patel', $lead->displayName());
         $this->assertSame('2 bed, 1 bath', $lead->homeSummary());
 
         $this->actingAs($this->admin)
             ->get('/admin/quote-requests')
             ->assertOk()
             ->assertSee($lead->reference, false)
-            ->assertSee('WhatsApp lead', false)
-            ->assertSee('Details via WhatsApp', false)
+            ->assertSee('Sam Patel', false)
+            ->assertSee('07503 651476', false)
             ->assertSee('2 bed, 1 bath', false);
 
         $this->actingAs($this->admin)
             ->get(route('filament.admin.resources.quote-requests.view', ['record' => $lead]))
             ->assertOk()
-            ->assertSee('WhatsApp lead', false)
-            ->assertSee('fill these in after WhatsApp', false)
+            ->assertSee('Sam Patel', false)
+            ->assertSee('07503 651476', false)
+            ->assertDontSee('no longer collect name', false)
             ->assertSee($lead->guide_estimate_headline, false);
     }
 

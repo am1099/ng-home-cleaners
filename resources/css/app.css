@@ -117,6 +117,7 @@
     .ng-quote-page {
         --width-content: 90rem;
         --spacing-section-x: clamp(0.75rem, 2vw, 1.25rem);
+        --ng-quote-bar-height: 16rem;
     }
 
     /* Flowbite-like public fields — use on every input, select, and textarea */
@@ -289,7 +290,7 @@
 
     @media (max-width: 63.999rem) {
         .ng-quote-page:has(.ng-mobile-quote-bar) {
-            padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+            padding-bottom: calc(var(--ng-quote-bar-height) + env(safe-area-inset-bottom));
         }
     }
 

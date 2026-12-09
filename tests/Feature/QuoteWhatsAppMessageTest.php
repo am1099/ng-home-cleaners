@@ -66,11 +66,12 @@ class QuoteWhatsAppMessageTest extends TestCase
         $url = $quoteService->whatsappUrl($lead);
 
         $this->assertSame(
-            "Hi NG Home Cleaners, I'm interested in a quote from you.\n\nQuote reference: NG-TEST-WA",
+            "Alex Taylor\n\nHi NG Home Cleaners, I'm interested in a quote from you.\n\nQuote reference: NG-TEST-WA",
             $message,
         );
         $this->assertStringNotContainsString('walkthrough video', $message);
         $this->assertStringNotContainsString('gclid', $message);
+        $this->assertStringContainsString(rawurlencode('Alex Taylor'), $url);
         $this->assertStringContainsString(rawurlencode("I'm interested in a quote from you."), $url);
         $this->assertStringNotContainsString('1 bed', $url);
     }
@@ -102,7 +103,7 @@ class QuoteWhatsAppMessageTest extends TestCase
         $message = app(QuoteRequestService::class)->whatsappMessage($lead);
 
         $this->assertSame(
-            "Hi NG Home Cleaners, I'm interested in a quote from you.\n\nQuote reference: NG-TEST-PH",
+            "Alex Taylor\n\nHi NG Home Cleaners, I'm interested in a quote from you.\n\nQuote reference: NG-TEST-PH",
             $message,
         );
     }

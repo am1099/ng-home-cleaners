@@ -28,13 +28,7 @@ class DispatchBookingConfirmationNotifications
         }
 
         $settings = SiteSetting::instance();
-        $recipients = array_values(array_unique(array_filter(
-            $settings->lead_notification_emails ?? [$settings->email],
-        )));
-
-        if ($recipients === []) {
-            $recipients = array_filter([(string) $settings->email]);
-        }
+        $recipients = $settings->businessNotificationEmails();
 
         foreach ($recipients as $recipient) {
             try {

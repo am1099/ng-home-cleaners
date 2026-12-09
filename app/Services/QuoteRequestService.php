@@ -325,7 +325,14 @@ class QuoteRequestService
 
     public function whatsappMessage(QuoteRequest $quoteRequest): string
     {
-        return "Hi NG Home Cleaners, I'm interested in a quote from you.\n\nQuote reference: {$quoteRequest->reference}";
+        $message = "Hi NG Home Cleaners, I'm interested in a quote from you.\n\nQuote reference: {$quoteRequest->reference}";
+        $name = $quoteRequest->fullName();
+
+        if ($name === '') {
+            return $message;
+        }
+
+        return $name."\n\n".$message;
     }
 
     public function whatsappUrl(QuoteRequest $quoteRequest): string

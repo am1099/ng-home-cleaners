@@ -135,7 +135,7 @@ class QuoteRequestSubmissionTest extends TestCase
             ->call('submitViaWhatsApp')
             ->assertDispatched('open-whatsapp')
             ->assertDispatched('toast')
-            ->assertSet('whatsappNotice', 'Your request was saved. If WhatsApp did not open, use the link below.')
+            ->assertSet('whatsappNotice', 'Thanks, we\'ve got your details.')
             ->assertSet('savedReference', 'NG-1001');
 
         $quoteRequest = QuoteRequest::query()->firstOrFail();
@@ -146,6 +146,7 @@ class QuoteRequestSubmissionTest extends TestCase
         $whatsappUrl = app(QuoteRequestService::class)->whatsappUrl($quoteRequest);
 
         $this->assertStringContainsString('wa.me', $whatsappUrl);
+        $this->assertStringContainsString(rawurlencode('Sam Patel'), $whatsappUrl);
         $this->assertStringContainsString(rawurlencode("I'm interested in a quote from you."), $whatsappUrl);
         $this->assertStringNotContainsString('1 bed', $whatsappUrl);
         $this->assertStringContainsString('text=', $whatsappUrl);
@@ -242,6 +243,8 @@ class QuoteRequestSubmissionTest extends TestCase
             ->assertSee($quoteRequest->reference, false)
             ->assertSee($regular->name, false)
             ->assertSee($quoteRequest->guide_estimate_headline, false)
+            ->assertSee('Thanks, we\'ve got your details.', false)
+            ->assertSee('quote_lead_saved', false)
             ->assertSee('What happens next', false)
             ->assertSee('Continue on WhatsApp', false)
             ->assertSee('Guide estimate only', false);

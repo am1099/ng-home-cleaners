@@ -40,6 +40,12 @@
                 @else
                     <p class="mt-5 text-sm text-ink-muted">Ask us what is included for your property when you request an estimate.</p>
                 @endif
+                @if ($service->slug === 'deep-clean')
+                    <p class="mt-6 flex items-start gap-3 text-sm font-semibold leading-relaxed text-ink">
+                        <span class="text-brand-700" aria-hidden="true">&#10003;</span>
+                        <span>Not happy? Tell us within 48 hours and we'll re-clean free</span>
+                    </p>
+                @endif
             </div>
 
             <div class="mt-12">

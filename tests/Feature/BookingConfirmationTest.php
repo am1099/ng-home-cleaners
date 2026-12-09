@@ -48,7 +48,9 @@ class BookingConfirmationTest extends TestCase
             'parking' => BookingConfirmationParking::OnSite->value,
         ]);
 
-        Mail::assertSent(InternalBookingConfirmationMail::class);
+        Mail::assertSent(InternalBookingConfirmationMail::class, function (InternalBookingConfirmationMail $mail): bool {
+            return $mail->hasTo('hello@nghomecleaners.co.uk');
+        });
     }
 
     public function test_honeypot_does_not_store_a_confirmation(): void

@@ -14,6 +14,8 @@ final class Analytics
 
     public const QUOTE_COMPLETED = 'quote_completed';
 
+    public const QUOTE_LEAD_SAVED = 'quote_lead_saved';
+
     public const QUOTE_PHOTOS_ADDED = 'quote_photos_added';
 
     public const QUOTE_WHATSAPP_CLICKED = 'quote_whatsapp_clicked';

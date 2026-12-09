@@ -63,7 +63,7 @@ class QuoteRequestInfolist
             Section::make('Customer details')
                 ->description(fn ($record) => $record->hasContactDetails()
                     ? null
-                    : 'Short website bookings no longer collect name or contact details — fill these in after WhatsApp.')
+                    : 'No name or mobile on this lead yet. Add them after you speak to the customer.')
                 ->columns(2)
                 ->schema([
                     TextEntry::make('full_name')

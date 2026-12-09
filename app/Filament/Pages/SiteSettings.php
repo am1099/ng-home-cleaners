@@ -123,7 +123,7 @@ class SiteSettings extends Page
                                             ->dehydrated(false),
                                         TagsInput::make('lead_notification_emails')
                                             ->label('Lead notification emails')
-                                            ->helperText('New quote requests are emailed here. Press Enter after each address. If this is empty, they go to the contact email above.')
+                                            ->helperText('New leads and booking confirmations are emailed here. Press Enter after each address. hello@nghomecleaners.co.uk always receives a copy, and so does the contact email above.')
                                             ->columnSpanFull(),
                                     ]),
                             ]),

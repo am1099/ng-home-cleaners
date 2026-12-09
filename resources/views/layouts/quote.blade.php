@@ -7,6 +7,7 @@
     data-plausible-src="{{ config('analytics.plausible.script_url') ?? '' }}"
     data-google-ads-whatsapp-send-to="{{ config('analytics.google_ads_whatsapp_send_to') ?? '' }}"
     data-google-ads-phone-send-to="{{ config('analytics.google_ads_phone_send_to') ?? '' }}"
+    data-google-ads-lead-send-to="{{ config('analytics.google_ads_lead_send_to') ?? '' }}"
 >
 <head>
     <meta charset="utf-8">
@@ -51,7 +52,7 @@
 
     <x-public.footer :show-gallery-nav="$showGalleryNav ?? false" />
 
-    <x-public.cookie-consent offset-class="bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-6" />
+    <x-public.cookie-consent offset-class="bottom-[calc(var(--ng-quote-bar-height)+env(safe-area-inset-bottom))] lg:bottom-6" />
     <x-public.toast-boot />
 </body>
 </html>

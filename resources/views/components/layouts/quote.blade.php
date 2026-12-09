@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html
+    lang="en-GB"
+    data-analytics-enabled="{{ config('analytics.enabled') ? '1' : '0' }}"
+    data-analytics-driver="{{ config('analytics.driver') ?? '' }}"
+    data-plausible-domain="{{ config('analytics.plausible.domain') ?? '' }}"
+    data-plausible-src="{{ config('analytics.plausible.script_url') ?? '' }}"
+    data-google-ads-whatsapp-send-to="{{ config('analytics.google_ads_whatsapp_send_to') ?? '' }}"
+    data-google-ads-phone-send-to="{{ config('analytics.google_ads_phone_send_to') ?? '' }}"
+    data-google-ads-lead-send-to="{{ config('analytics.google_ads_lead_send_to') ?? '' }}"
+>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -352,24 +352,23 @@
                                 @endif
                             </dl>
 
+                            <div class="mt-5 hidden lg:block">
+                                @include('livewire.partials.quote-contact-fields', ['idPrefix' => 'quote-card', 'tone' => 'dark'])
+                            </div>
+
                             <button
                                 type="button"
                                 wire:click.prevent="submitViaWhatsApp"
                                 wire:loading.attr="disabled"
                                 @disabled($submitting)
-                                class="mt-5 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white transition hover:bg-[#1ebe5d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] disabled:cursor-wait disabled:opacity-50"
+                                class="mt-5 hidden min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white transition hover:bg-[#1ebe5d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] disabled:cursor-wait disabled:opacity-50 lg:inline-flex"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5 shrink-0" aria-hidden="true"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10.1 10.1 0 0 0 4.65 1.12h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2Zm5.76 13.92c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.81-.11-.42-.14-.95-.31-1.64-.61-2.89-1.25-4.77-4.16-4.91-4.35-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09 1-2.37.26-.28.57-.35.76-.35h.55c.17 0 .41-.06.64.49.24.57.81 1.97.88 2.11.07.15.12.32.02.51-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.29-.12.56.17.28.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.29 1.41.28.14.44.12.6-.07.17-.19.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.54.73 1.8.86.26.13.44.2.5.31.07.11.07.64-.17 1.32Z" /></svg>
                                 <span wire:loading.remove wire:target="submitViaWhatsApp">Book via WhatsApp</span>
                                 <span wire:loading wire:target="submitViaWhatsApp">Saving…</span>
                             </button>
 
-                            @if (filled($this->whatsappFallbackUrl))
-                                <p class="mt-3 text-sm leading-snug text-white/80">
-                                    {{ $this->whatsappNotice }}
-                                    <a href="{{ $this->whatsappFallbackUrl }}" class="mt-1 block font-semibold text-white underline underline-offset-2">Open WhatsApp</a>
-                                </p>
-                            @endif
+                            @include('livewire.partials.quote-lead-saved', ['tone' => 'dark'])
 
                             @if (filled($settings->phone))
                                 <a href="{{ $settings->phoneTel() }}" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
@@ -442,7 +441,7 @@
     </x-public.section>
 
     <div class="ng-mobile-quote-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 shadow-[0_-10px_30px_rgba(16,33,30,0.08)] backdrop-blur-md lg:hidden" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
-        <div class="flex items-center justify-between gap-4 px-4 pt-3">
+        <div class="px-4 pt-3">
             <div class="min-w-0">
                 <p class="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink-muted">Your price</p>
                 @if ($isCommercial)
@@ -458,16 +457,22 @@
                     <p class="ng-display mt-1 text-xl leading-none text-ink">—</p>
                 @endif
             </div>
-            <button
-                type="button"
-                wire:click.prevent="submitViaWhatsApp"
-                wire:loading.attr="disabled"
-                @disabled($submitting)
-                class="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white shadow-md shadow-[#25D366]/35 transition hover:bg-[#1ebe5d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] disabled:cursor-wait disabled:opacity-50"
-            >
-                <span wire:loading.remove wire:target="submitViaWhatsApp">Book via WhatsApp</span>
-                <span wire:loading wire:target="submitViaWhatsApp">Saving…</span>
-            </button>
+            @if (blank($this->whatsappFallbackUrl))
+                <div class="mt-3">
+                    @include('livewire.partials.quote-contact-fields', ['idPrefix' => 'quote-bar', 'tone' => 'light', 'columns' => 2])
+                </div>
+                <button
+                    type="button"
+                    wire:click.prevent="submitViaWhatsApp"
+                    wire:loading.attr="disabled"
+                    @disabled($submitting)
+                    class="mt-3 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white shadow-md shadow-[#25D366]/35 transition hover:bg-[#1ebe5d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] disabled:cursor-wait disabled:opacity-50"
+                >
+                    <span wire:loading.remove wire:target="submitViaWhatsApp">Book via WhatsApp</span>
+                    <span wire:loading wire:target="submitViaWhatsApp">Saving…</span>
+                </button>
+            @endif
+            @include('livewire.partials.quote-lead-saved', ['tone' => 'light'])
         </div>
     </div>
 </div>

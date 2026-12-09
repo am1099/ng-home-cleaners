@@ -90,6 +90,12 @@ That drives `SendQuoteFollowUpJob` (hourly in `routes/console.php`).
 - Do **not** add `php artisan schedule:work` as a background process on Cloud (use the Scheduler toggle instead).
 - Do **not** expect a queue worker to fix Resend sandbox errors — those fail during send, not because a worker is missing.
 
+### Inbox and DNS
+
+CRM alerts (new leads and booking confirmations) always include `hello@nghomecleaners.co.uk`, plus the site contact email and any extra addresses in **Lead notification emails**.
+
+Mail for that address is received by Google Workspace (`MX` `smtp.google.com`). Do not replace that MX with Resend. Resend only needs its own `send` SPF/MX records and the `resend._domainkey` TXT from the Resend domain page. Those records are not on the domain yet, so Resend will reject mail sent from `hello@nghomecleaners.co.uk` until they are added at Namecheap.
+
 ### Resend sandbox reminder
 
 Until a domain is verified at resend.com/domains:

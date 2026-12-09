@@ -83,6 +83,7 @@ class PublicWebsiteTest extends TestCase
         $this->get(route('services.show', $service))
             ->assertOk()
             ->assertSee('What is included', false)
+            ->assertSee('Not happy? Tell us within 48 hours and we\'ll re-clean free', false)
             ->assertSee('What is not included', false)
             ->assertSee('<details', false)
             ->assertSee('01', false)
@@ -90,6 +91,12 @@ class PublicWebsiteTest extends TestCase
             ->assertSee('break-inside-avoid', false)
             ->assertSee('md:columns-2', false)
             ->assertDontSee('md:hidden', false);
+
+        $regular = Service::query()->where('slug', 'regular-clean')->firstOrFail();
+
+        $this->get(route('services.show', $regular))
+            ->assertOk()
+            ->assertDontSee('Not happy? Tell us within 48 hours and we\'ll re-clean free', false);
     }
 
     public function test_inner_pages_use_faint_text_hero_band(): void

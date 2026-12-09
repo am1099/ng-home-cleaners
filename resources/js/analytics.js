@@ -14,6 +14,7 @@
     const plausibleSrc = root.dataset.plausibleSrc || 'https://plausible.io/js/script.js';
     const whatsappSendTo = root.dataset.googleAdsWhatsappSendTo || '';
     const phoneSendTo = root.dataset.googleAdsPhoneSendTo || '';
+    const leadSendTo = root.dataset.googleAdsLeadSendTo || '';
     const conversionDedupeMs = 2500;
     const lastConversionAt = Object.create(null);
 
@@ -22,6 +23,7 @@
         quote_whatsapp_clicked: 'whatsapp',
         whatsapp_quote: 'whatsapp',
         phone_clicked: 'phone',
+        quote_lead_saved: 'lead',
     };
 
     function consentValue() {
@@ -201,29 +203,77 @@
         }).catch(() => {});
     }
 
-    function fireGoogleAdsConversion(kind) {
+    function leadStorageKey(transactionId) {
+        return 'ng-ads-lead:' + transactionId;
+    }
+
+    function leadAlreadySent(transactionId) {
+        try {
+            return window.sessionStorage.getItem(leadStorageKey(transactionId)) === '1';
+        } catch {
+            return false;
+        }
+    }
+
+    function rememberLead(transactionId) {
+        try {
+            window.sessionStorage.setItem(leadStorageKey(transactionId), '1');
+        } catch {
+            // Ignore storage failures (private mode). Google still dedupes on transaction_id.
+        }
+    }
+
+    function fireGoogleAdsConversion(kind, payload) {
         if (typeof window.gtag !== 'function') {
             return false;
         }
 
-        const sendTo = kind === 'phone' ? phoneSendTo : whatsappSendTo;
+        const sendTo = kind === 'phone'
+            ? phoneSendTo
+            : kind === 'lead'
+                ? leadSendTo
+                : whatsappSendTo;
 
         if (!sendTo) {
             return false;
         }
 
-        const now = Date.now();
-        const previous = lastConversionAt[kind] || 0;
+        const transactionId = payload && payload.transaction_id ? String(payload.transaction_id) : '';
 
-        if (now - previous < conversionDedupeMs) {
+        if (kind === 'lead' && transactionId !== '' && leadAlreadySent(transactionId)) {
             return false;
         }
 
-        lastConversionAt[kind] = now;
-        window.gtag('event', 'conversion', {
+        if (kind !== 'lead') {
+            const now = Date.now();
+            const previous = lastConversionAt[kind] || 0;
+
+            if (now - previous < conversionDedupeMs) {
+                return false;
+            }
+
+            lastConversionAt[kind] = now;
+        }
+
+        const conversion = {
             send_to: sendTo,
             transport_type: 'beacon',
-        });
+        };
+
+        if (kind === 'lead') {
+            conversion.value = 1.0;
+            conversion.currency = 'GBP';
+
+            if (transactionId !== '') {
+                conversion.transaction_id = transactionId;
+            }
+        }
+
+        window.gtag('event', 'conversion', conversion);
+
+        if (kind === 'lead' && transactionId !== '') {
+            rememberLead(transactionId);
+        }
 
         return true;
     }
@@ -246,7 +296,7 @@
         const conversionKind = adsEventMap[entry.event];
 
         if (conversionKind) {
-            fireGoogleAdsConversion(conversionKind);
+            fireGoogleAdsConversion(conversionKind, entry.payload);
         }
     };
 
@@ -317,6 +367,11 @@
 
         if (isWhatsAppHref(href)) {
             recordEvent('whatsapp_opened');
+
+            if (anchor.hasAttribute('data-ng-ads-skip')) {
+                return;
+            }
+
             window.ngTrack('whatsapp_clicked', { location: 'whatsapp_link' });
         }
     }, true);

@@ -6,7 +6,9 @@ use App\Enums\CleaningFrequency;
 use App\Enums\PropertyType;
 use App\Livewire\EstimateWizard;
 use App\Models\GalleryItem;
+use App\Models\QuoteRequest;
 use App\Models\Service;
+use App\Services\QuoteRequestService;
 use Database\Seeders\CmsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -527,14 +529,14 @@ class EstimateWizardTest extends TestCase
             ->assertSee('About 6½ hrs', false);
     }
 
-    public function test_short_form_saves_a_whatsapp_lead_without_contact_details(): void
+    public function test_short_form_requires_name_and_mobile_before_whatsapp(): void
     {
         $regular = Service::query()->where('slug', 'regular-clean')->firstOrFail();
 
-        Livewire::test(EstimateWizard::class)
+        $component = Livewire::test(EstimateWizard::class)
             ->assertSet('detailed', false)
-            ->assertDontSee('Your details', false)
-            ->assertDontSee('Full name', false)
+            ->assertSee('Full name', false)
+            ->assertSee('Mobile', false)
             ->assertSee('About 2 hrs', false)
             ->assertSee('Includes the kitchen and living room.', false)
             ->assertSee('Book via WhatsApp', false)
@@ -544,16 +546,26 @@ class EstimateWizardTest extends TestCase
             ->set('bedrooms', 2)
             ->set('bathrooms', 1)
             ->call('submitViaWhatsApp')
-            ->assertHasNoErrors();
+            ->assertHasErrors(['fullName', 'phone'])
+            ->assertNotDispatched('open-whatsapp');
 
-        $this->assertDatabaseHas('quote_requests', [
-            'first_name' => null,
-            'last_name' => null,
-            'postcode' => null,
-            'phone' => null,
-            'email' => null,
-            'customer_id' => null,
-            'service_id' => $regular->id,
-        ]);
+        $component
+            ->set('fullName', 'Sam Patel')
+            ->set('phone', '07503651476')
+            ->call('submitViaWhatsApp')
+            ->assertHasNoErrors()
+            ->assertDispatched('open-whatsapp')
+            ->assertSet('whatsappNotice', 'Thanks, we\'ve got your details.')
+            ->assertSee('Thanks, we\'ve got your details.')
+            ->assertSee('Open WhatsApp');
+
+        $lead = QuoteRequest::query()->firstOrFail();
+
+        $this->assertSame('Sam', $lead->first_name);
+        $this->assertSame('Patel', $lead->last_name);
+        $this->assertSame('07503 651476', $lead->phone);
+        $this->assertNotNull($lead->customer_id);
+        $this->assertSame($regular->id, $lead->service_id);
+        $this->assertStringStartsWith("Sam Patel\n", app(QuoteRequestService::class)->whatsappMessage($lead));
     }
 }

@@ -96,6 +96,8 @@ class EstimateWizard extends Component
 
     public ?string $arrivalWindow = 'flexible';
 
+    public string $fullName = '';
+
     public string $firstName = '';
 
     public string $lastName = '';
@@ -337,6 +339,8 @@ class EstimateWizard extends Component
             if (! $this->selectedService()?->requiresManualQuote()) {
                 $sections[] = 'extras';
             }
+
+            $sections[] = 'lead';
 
             return $sections;
         }
@@ -663,7 +667,7 @@ class EstimateWizard extends Component
                 'channel' => 'whatsapp',
             ]));
 
-            $this->openWhatsAppFor($quoteRequest);
+            $this->openWhatsAppFor($quoteRequest, trackLead: true);
         } catch (ValidationException $exception) {
             $this->toastFromValidation(
                 $exception,
@@ -739,7 +743,12 @@ class EstimateWizard extends Component
             $rules = array_merge($rules, $this->rulesForSection($sectionKey));
         }
 
-        $this->validate($rules);
+        $this->validate($rules, [
+            'fullName.required' => 'Enter your full name.',
+            'phone.required' => 'Enter your mobile number.',
+        ]);
+
+        $this->applyShortFormName();
 
         if (filled($this->phone)) {
             $this->phone = UkContactNormalizer::formatPhoneDisplay($this->phone);
@@ -754,19 +763,43 @@ class EstimateWizard extends Component
         }
     }
 
-    protected function openWhatsAppFor(QuoteRequest $quoteRequest): void
+    protected function openWhatsAppFor(QuoteRequest $quoteRequest, bool $trackLead = false): void
     {
         $url = app(QuoteRequestService::class)->whatsappUrl($quoteRequest);
 
         $this->whatsappFallbackUrl = $url;
         $this->flashWhatsAppToast();
-        $this->dispatch('open-whatsapp', url: $url);
+        $this->dispatch(
+            'open-whatsapp',
+            url: $url,
+            transactionId: $trackLead ? $quoteRequest->reference : null,
+        );
+    }
+
+    protected function applyShortFormName(): void
+    {
+        if ($this->detailed) {
+            return;
+        }
+
+        $name = trim((string) preg_replace('/\s+/u', ' ', $this->fullName));
+
+        if ($name === '') {
+            $this->firstName = '';
+            $this->lastName = '';
+
+            return;
+        }
+
+        $parts = explode(' ', $name, 2);
+        $this->firstName = $parts[0];
+        $this->lastName = $parts[1] ?? '';
     }
 
     protected function flashWhatsAppToast(): void
     {
-        $this->whatsappNotice = 'Your request was saved. If WhatsApp did not open, use the link below.';
-        $this->toastSuccess('Request saved', 'WhatsApp was opened.');
+        $this->whatsappNotice = 'Thanks, we\'ve got your details.';
+        $this->toastSuccess('Request saved', 'Thanks, we\'ve got your details.');
     }
 
     protected function ensureWithinQuoteRateLimit(): void
@@ -850,6 +883,10 @@ class EstimateWizard extends Component
             'home' => [
                 'bedrooms' => ['required', 'integer', 'min:0', 'max:5'],
                 'bathrooms' => ['required', 'integer', 'min:1', 'max:6'],
+            ],
+            'lead' => [
+                'fullName' => ['required', 'string', 'max:120'],
+                'phone' => ['required', 'string', 'max:30', new UkPhoneNumber, new NotAnEmailAddress],
             ],
             'contact' => [
                 'firstName' => ['required', 'string', 'max:120'],

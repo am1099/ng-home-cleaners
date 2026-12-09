@@ -165,6 +165,8 @@ class QuotePageClientFixesTest extends TestCase
                 ->set('bedrooms', 2)
                 ->set('bathrooms', 1)
                 ->set('frequency', $frequency->value)
+                ->set('fullName', 'Sam Patel')
+                ->set('phone', '07503651476')
                 ->assertSee(Money::formatPence((int) $expected->finalSinglePricePence), false)
                 ->call('submitViaWhatsApp')
                 ->assertHasNoErrors()
@@ -178,16 +180,10 @@ class QuotePageClientFixesTest extends TestCase
 
             $message = app(QuoteRequestService::class)->whatsappMessage($lead);
 
+            $this->assertStringStartsWith("Sam Patel\n", $message);
             $this->assertStringContainsString("I'm interested in a quote from you.", $message);
+            $this->assertStringContainsString($lead->reference, $message);
             $this->assertStringNotContainsString('1 bed', $message);
-            $this->assertStringContainsString('2 bed, 1 bath', $message);
-            $this->assertStringContainsString(Money::formatPence((int) $expected->finalSinglePricePence).' per visit', $message);
-
-            if ($frequency !== CleaningFrequency::OneOff) {
-                $this->assertStringContainsString(strtolower($frequency->label()), $message);
-            } else {
-                $this->assertStringNotContainsString('weekly', strtolower($message));
-            }
         }
     }
 
@@ -218,6 +214,7 @@ class QuotePageClientFixesTest extends TestCase
             ->assertSee('url_passthrough', false)
             ->assertSee('AW-18369596770/J-GNCIHs8LgdEOKap7dE', false)
             ->assertSee('AW-18369596770/GafGCITs8LgdEOKap7dE', false)
+            ->assertSee('AW-18369596770/TV4rCKS9u8cdEOKap7dE', false)
             ->assertSee('ad_storage', false)
             ->assertSee('ad_user_data', false)
             ->assertSee('ad_personalization', false)
@@ -231,6 +228,7 @@ class QuotePageClientFixesTest extends TestCase
         $this->assertStringContainsString('wait_for_update', $html);
         $this->assertStringContainsString('data-google-ads-whatsapp-send-to', $html);
         $this->assertStringContainsString('data-google-ads-phone-send-to', $html);
+        $this->assertStringContainsString('data-google-ads-lead-send-to', $html);
     }
 
     public function test_quote_page_shows_percentage_frequency_badges_without_strikethrough_savings(): void

@@ -109,6 +109,31 @@ class SiteSetting extends Model
         return $this->opening_hours['summary'] ?? '';
     }
 
+    /**
+     * Addresses that must receive CRM alerts (new leads, booking confirmations).
+     * The business inbox is always included, even if the CRM list is cleared.
+     *
+     * @return list<string>
+     */
+    public function businessNotificationEmails(): array
+    {
+        $configured = [];
+
+        foreach ($this->lead_notification_emails ?? [] as $email) {
+            $email = strtolower(trim((string) $email));
+
+            if ($email !== '') {
+                $configured[] = $email;
+            }
+        }
+
+        return array_values(array_unique(array_filter([
+            ...$configured,
+            strtolower(trim((string) $this->email)),
+            strtolower(trim((string) config('ng.email'))),
+        ])));
+    }
+
     public function whatsappEnquiryMessage(): string
     {
         return "Hi NG Home Cleaners, I'm interested in a quote from you.";

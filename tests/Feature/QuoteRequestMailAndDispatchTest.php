@@ -157,6 +157,9 @@ class QuoteRequestMailAndDispatchTest extends TestCase
             ->set('city', 'Nottingham')
             ->call('submit');
 
-        Mail::assertSent(InternalQuoteRequestMail::class, 2);
+        Mail::assertSent(InternalQuoteRequestMail::class, 3);
+        Mail::assertSent(InternalQuoteRequestMail::class, function (InternalQuoteRequestMail $mail): bool {
+            return $mail->hasTo('hello@nghomecleaners.co.uk');
+        });
     }
 }

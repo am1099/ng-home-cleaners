@@ -96,7 +96,7 @@ All admin policies extend `AdminPolicy` (authenticated staff access).
 | `/move-in-move-out` | `MoveInOutController` | Move-in / move-out landing using the pricing engine |
 | `/about` | `AboutController` | Site settings (story, promises) |
 | `/contact` | `ContactController` | Site settings (phone, email, WhatsApp, hours) |
-| `/get-a-quote` | `EstimateWizard` (Livewire) | Short price form: service, frequency, bedrooms, bathrooms, extras, name, optional phone, postcode. WhatsApp saves the lead. |
+| `/get-a-quote` | `EstimateWizard` (Livewire) | Short price form: service, frequency, bedrooms, bathrooms, extras. Price stays visible. Full name and mobile are required under the price. WhatsApp saves the lead and emails it. |
 | `/get-a-quote/detailed` | `EstimateWizard` (Livewire) | Full estimate form for landlords, agencies and larger jobs |
 | `/get-a-quote/confirmation/{reference}` | `QuoteConfirmationController` | Post-submit confirmation (reference, estimate, next steps) |
 | `/confirm` | `BookingConfirmationForm` (Livewire) | Public booking confirmation (access, parking, equipment). `noindex`. Stored as `booking_confirmations` |
@@ -165,7 +165,7 @@ Changes take effect immediately after save (pricing cache cleared).
 
 Route: `/get-a-quote` → `App\Livewire\EstimateWizard`.
 
-The public form asks for the clean, how often (regular only), bedrooms, bathrooms, optional extras, full name, an optional phone number, and postcode. Under the chosen clean, a single line says the kitchen and living room are included (kitchen, washrooms and reception for commercial). **Book via WhatsApp** saves that lead and opens a chat. Fields the short form does not ask use neutral pricing defaults: house, floors at the included baseline, one kitchen, one reception, no condition flags. Each frequency chip is a live engine price for the current home and extras.
+The public form asks for the clean, how often (regular only), bedrooms, bathrooms, and optional extras. The guide price stays on screen. Full name and mobile are required under that price, before **Book via WhatsApp**. Under the chosen clean, a single line says the kitchen and living room are included (kitchen, washrooms and reception for commercial). **Book via WhatsApp** saves that lead, emails it, fires the lead Google Ads conversion, then opens a chat that starts with the customer's name. Fields the short form does not ask use neutral pricing defaults: house, floors at the included baseline, one kitchen, one reception, no condition flags. Each frequency chip is a live engine price for the current home and extras.
 
 Visit length on the price card is display-only and does not change the price. Each service stores an optional 1-bed, 1-bath time plus extra hours per bedroom and bathroom. A blank time is hidden. The products and equipment line is also per service and hidden when blank.
 
@@ -176,7 +176,7 @@ Visit length on the price card is display-only and does not change the price. Ea
 - Live guide price via `PricingEngine` as answers change
 - Flat defaults to 1 floor on the detailed form; split-level / maisonette unlocks multi-floor
 - Regular clean frequencies: One-off, Weekly, Fortnightly, Monthly
-- Short WhatsApp leads can omit phone and email. A customer record is created only when a phone number is given
+- Short WhatsApp leads require a full name and mobile. A customer record is created from that mobile number. Email and postcode stay optional on the short form
 - Honeypot + IP rate limit; confirmation page unchanged for the detailed email path
 
 ## Lead generation (Phase 7)
@@ -219,10 +219,11 @@ Review step → **Book via WhatsApp** (primary). **Email my estimate request** s
 1. Same validation and server-side recalculation
 2. Save lead first (`source=whatsapp`, `whatsapp_initiated_at` set)
 3. CRM notification + internal and customer emails
-4. Open a pre-filled WhatsApp chat (reference, clean type, postcode, rooms, visit, guide price)
-5. UI states request was saved and WhatsApp was opened (does not claim message was sent)
+4. Fire the lead Google Ads conversion (`transaction_id` is the public reference)
+5. Open a pre-filled WhatsApp chat that starts with the customer's name, then the reference
+6. The page shows "Thanks, we've got your details." and an Open WhatsApp button
 
-The email path still redirects to `/get-a-quote/confirmation/{reference}`.
+The email path still redirects to `/get-a-quote/confirmation/{reference}`, which shows the same thanks line, a WhatsApp button, and fires the same lead conversion.
 
 Duplicate-click prevention: `$submitting` flag + `$savedReference` on the Livewire component.
 

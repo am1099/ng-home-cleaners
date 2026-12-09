@@ -7,6 +7,7 @@
     data-plausible-src="{{ config('analytics.plausible.script_url') ?? '' }}"
     data-google-ads-whatsapp-send-to="{{ config('analytics.google_ads_whatsapp_send_to') ?? '' }}"
     data-google-ads-phone-send-to="{{ config('analytics.google_ads_phone_send_to') ?? '' }}"
+    data-google-ads-lead-send-to="{{ config('analytics.google_ads_lead_send_to') ?? '' }}"
 >
 <head>
     <meta charset="utf-8">
