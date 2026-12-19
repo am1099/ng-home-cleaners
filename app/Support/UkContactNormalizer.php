@@ -26,6 +26,17 @@ final class UkContactNormalizer
         return trim($phone);
     }
 
+    public static function toE164(string $phone): ?string
+    {
+        $digits = self::normalizePhone($phone);
+
+        if (! preg_match('/^0\d{9,10}$/', $digits)) {
+            return null;
+        }
+
+        return '+44'.substr($digits, 1);
+    }
+
     public static function normalizeEmail(string $email): string
     {
         return strtolower(trim($email));

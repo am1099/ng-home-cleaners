@@ -494,11 +494,17 @@
             const transactionId = payload?.transactionId || null;
 
             if (transactionId && window.ngTrack) {
-                window.ngTrack('quote_lead_saved', {
+                const leadPayload = {
                     transaction_id: transactionId,
                     value: 1.0,
                     currency: 'GBP',
-                });
+                };
+
+                if (payload?.phoneNumber) {
+                    leadPayload.phone_number = payload.phoneNumber;
+                }
+
+                window.ngTrack('quote_lead_saved', leadPayload);
             }
 
             let consent = null;

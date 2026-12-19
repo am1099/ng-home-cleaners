@@ -267,6 +267,14 @@
             if (transactionId !== '') {
                 conversion.transaction_id = transactionId;
             }
+
+            const phoneNumber = payload && payload.phone_number ? String(payload.phone_number) : '';
+
+            if (/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
+                window.gtag('set', 'user_data', {
+                    phone_number: phoneNumber,
+                });
+            }
         }
 
         window.gtag('event', 'conversion', conversion);
@@ -283,9 +291,13 @@
             return;
         }
 
+        const phoneNumber = payload && payload.phone_number ? String(payload.phone_number) : '';
+        const publicPayload = Object.assign({}, payload || {});
+        delete publicPayload.phone_number;
+
         const entry = {
             event,
-            payload: payload || {},
+            payload: publicPayload,
             at: Date.now(),
         };
 
@@ -296,7 +308,7 @@
         const conversionKind = adsEventMap[entry.event];
 
         if (conversionKind) {
-            fireGoogleAdsConversion(conversionKind, entry.payload);
+            fireGoogleAdsConversion(conversionKind, Object.assign({}, publicPayload, phoneNumber ? { phone_number: phoneNumber } : {}));
         }
     };
 

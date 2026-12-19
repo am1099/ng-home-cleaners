@@ -12,6 +12,36 @@
             <x-public.estimate-cta :label="$service->cta_label ?: 'Get a free estimate'" size="lg" />
             <x-public.whatsapp-cta size="lg" />
         </div>
+        @php $heroOnDark = filled($service->heroImageUrl()); @endphp
+        @if ($settings->show_google_reviews && filled($settings->google_business_url))
+            <p class="mt-4">
+                <a
+                    href="{{ $settings->google_business_url }}"
+                    class="{{ $heroOnDark ? 'text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white' : 'ng-link text-sm' }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >5 star reviews</a>
+            </p>
+        @endif
+        @php
+            $trustItems = array_values(array_filter([
+                $settings->show_dbs_statement && filled($settings->dbs_statement) ? $settings->dbs_statement : null,
+                $settings->show_insurance_statement && (filled($settings->insurance_amount) || filled($settings->insurance_statement))
+                    ? trim(($settings->insurance_amount ? $settings->insurance_amount.' insured. ' : '').($settings->insurance_statement ?? ''))
+                    : null,
+                filled($settings->guarantee_statement) ? $settings->guarantee_statement : null,
+            ]));
+        @endphp
+        @if ($trustItems !== [])
+            <ul class="mt-6 grid gap-3 sm:grid-cols-3">
+                @foreach ($trustItems as $trustItem)
+                    <li class="flex items-start gap-2 text-sm leading-snug {{ $heroOnDark ? 'text-white' : 'text-ink' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mt-0.5 size-4 shrink-0 {{ $heroOnDark ? 'text-brand-100' : 'text-brand-700' }}" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
+                        <span>{{ $trustItem }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </x-public.page-hero>
 
     @if ($service->full_description)
@@ -46,6 +76,16 @@
                         <span>Not happy? Tell us within 48 hours and we'll re-clean free</span>
                     </p>
                 @endif
+                @if ($reviews->isNotEmpty())
+                    <div class="mt-10">
+                        <h3 class="ng-display text-xl">What customers say</h3>
+                        <div class="mt-5 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+                            @foreach ($reviews as $review)
+                                <x-public.testimonial-card :testimonial="$review" wire:key="service-review-{{ $review->id }}" />
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <div class="mt-12">
@@ -78,6 +118,28 @@
                 </ul>
             </x-public.container>
         </x-public.section>
+    @endif
+
+    @php $howItWorks = array_slice($settings->how_it_works_steps ?? [], 0, 3); @endphp
+    @if ($howItWorks !== [])
+        <x-public.section variant="sunken">
+            <x-public.container>
+                <x-public.heading eyebrow="How it works" title="From enquiry to a booked clean" align="center" class="mx-auto" />
+                <ol class="mx-auto mt-10 grid max-w-5xl gap-6 sm:grid-cols-3">
+                    @foreach ($howItWorks as $index => $step)
+                        <li class="rounded-[var(--radius-card)] border border-border bg-surface-card p-6">
+                            <p class="text-sm font-semibold text-brand-700">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</p>
+                            <h3 class="ng-display mt-3 text-xl">{{ $step['title'] ?? '' }}</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{{ $step['body'] ?? '' }}</p>
+                        </li>
+                    @endforeach
+                </ol>
+            </x-public.container>
+        </x-public.section>
+    @endif
+
+    @if (isset($recentWorks) && $recentWorks->isNotEmpty())
+        <x-public.recent-work :items="$recentWorks" />
     @endif
 
     @if ($service->faqs->isNotEmpty())
@@ -116,11 +178,10 @@
         </x-public.section>
     @endif
 
-    @if (isset($recentWorks) && $recentWorks->isNotEmpty())
-        <x-public.recent-work :items="$recentWorks" />
-    @endif
-
-    <x-public.final-cta />
+    <x-public.final-cta
+        title="Get your fixed price in writing"
+        subtitle="Tell us about your home and we'll send you a fixed price. Nothing is booked until you say yes."
+    />
 @endsection
 
 @push('scripts')

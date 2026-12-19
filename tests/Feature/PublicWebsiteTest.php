@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Livewire\EstimateWizard;
 use App\Models\Service;
 use App\Models\ServiceArea;
+use App\Models\ServiceFaq;
 use App\Models\SiteSetting;
+use App\Services\SiteSettingsService;
 use Database\Seeders\CmsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -97,6 +99,45 @@ class PublicWebsiteTest extends TestCase
         $this->get(route('services.show', $regular))
             ->assertOk()
             ->assertDontSee('Not happy? Tell us within 48 hours and we\'ll re-clean free', false);
+    }
+
+    public function test_service_page_shows_reviews_trust_and_fixed_price_cta(): void
+    {
+        SiteSetting::query()->first()->update([
+            'google_business_url' => 'https://g.page/ng-home-cleaners',
+        ]);
+        app(SiteSettingsService::class)->forget();
+
+        $service = Service::query()->where('slug', 'deep-clean')->firstOrFail();
+        ServiceFaq::query()->create([
+            'service_id' => $service->id,
+            'question' => 'How soon can you start a deep clean?',
+            'answer' => 'Tell us the date on the quote form.',
+            'sort_order' => 1,
+        ]);
+
+        $html = $this->get(route('services.show', $service))
+            ->assertOk()
+            ->assertSee('5 star reviews', false)
+            ->assertSee('https://g.page/ng-home-cleaners', false)
+            ->assertSee('Every cleaner is DBS-checked and referenced before their first job.', false)
+            ->assertSee('£1m insured', false)
+            ->assertSee('If anything is missed, tell us within 48 hours and we come back and finish it at our cost.', false)
+            ->assertSee('Demo customer A', false)
+            ->assertSee('Tell us about your home', false)
+            ->assertSee('Get your fixed price in writing', false)
+            ->assertSee('Tell us about your home and we\'ll send you a fixed price. Nothing is booked until you say yes.')
+            ->assertSee('Before &amp; after.', false)
+            ->getContent();
+
+        $this->assertLessThan(
+            strpos($html, 'How soon can you start a deep clean?'),
+            strpos($html, 'Before &amp; after.'),
+        );
+        $this->assertLessThan(
+            strpos($html, 'What is not included'),
+            strpos($html, 'Demo customer A'),
+        );
     }
 
     public function test_inner_pages_use_faint_text_hero_band(): void

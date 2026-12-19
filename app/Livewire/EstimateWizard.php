@@ -773,6 +773,7 @@ class EstimateWizard extends Component
             'open-whatsapp',
             url: $url,
             transactionId: $trackLead ? $quoteRequest->reference : null,
+            phoneNumber: $trackLead ? UkContactNormalizer::toE164($quoteRequest->phone ?? '') : null,
         );
     }
 

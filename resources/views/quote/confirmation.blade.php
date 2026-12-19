@@ -103,7 +103,8 @@
             var payload = {
                 transaction_id: @json($quoteRequest->reference),
                 value: 1.0,
-                currency: 'GBP'
+                currency: 'GBP',
+                phone_number: @json(filled($quoteRequest->phone) ? \App\Support\UkContactNormalizer::toE164($quoteRequest->phone) : null)
             };
 
             function fireLeadSaved() {

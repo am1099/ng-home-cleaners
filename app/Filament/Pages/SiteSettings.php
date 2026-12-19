@@ -6,6 +6,7 @@ use App\Filament\Support\SecureImageUpload;
 use App\Models\SiteSetting;
 use App\Services\SiteSettingsService;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -178,6 +179,19 @@ class SiteSettings extends Page
                                             ->label('Show Recent Work section')
                                             ->helperText('Before-and-after cards on the homepage. Hidden automatically when there are no published items.')
                                             ->inline(false),
+                                    ]),
+                                Section::make('How it works')
+                                    ->description('Shown on the homepage. Service pages use the first three steps.')
+                                    ->schema([
+                                        Repeater::make('how_it_works_steps')
+                                            ->label('Steps')
+                                            ->schema([
+                                                TextInput::make('title')->required()->maxLength(120),
+                                                Textarea::make('body')->required()->rows(2),
+                                            ])
+                                            ->reorderable()
+                                            ->maxItems(6)
+                                            ->columnSpanFull(),
                                     ]),
                             ]),
                         Tab::make('SEO & social')
