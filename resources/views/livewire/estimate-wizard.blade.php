@@ -2,7 +2,8 @@
     $inputClass = 'ng-field';
     $labelClass = 'text-sm font-semibold text-ink';
     $chipClass = 'flex cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border px-3 py-2.5 text-sm font-semibold text-ink transition has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/70 has-[:checked]:text-brand-900';
-    $isCommercial = (bool) $this->selectedService?->requiresManualQuote();
+    $isManualQuote = (bool) $this->selectedService?->requiresManualQuote();
+    $isOffice = $this->selectedService?->slug === 'office-commercial';
     $isRegular = (bool) $this->selectedService?->isRegularClean();
     $needsStatus = (bool) $this->selectedService?->appliesPropertyStatusMultipliers();
 @endphp
@@ -37,7 +38,7 @@
                         @if ($this->calculation?->isNumericEstimate)
                             {{ $this->calculation->displayHeadline }}
                         @elseif ($this->selectedService?->requiresManualQuote())
-                            Priced per visit
+                            Quoted on WhatsApp
                         @else
                             -
                         @endif
@@ -81,10 +82,14 @@
                         </div>
                         @error('serviceId') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
 
-                        @if ($isCommercial)
+                        @if ($isManualQuote)
                         <div class="mt-5">
-                            <x-public.alert variant="info" title="Commercial quote">
-                                Commercial premises are quoted after a short walk-round. We still need your visit preference and contact details below.
+                            <x-public.alert variant="info" title="{{ $isOffice ? 'Commercial quote' : 'Quoted on WhatsApp' }}">
+                                @if ($isOffice)
+                                    Commercial premises are quoted after a short walk-round. We still need your visit preference and contact details below.
+                                @else
+                                    We will confirm this quote on WhatsApp. We still need your visit preference and contact details below.
+                                @endif
                             </x-public.alert>
                         </div>
                         @endif
@@ -158,7 +163,7 @@
                     </section>
 
                     {{-- Step 3: Rooms (residential) --}}
-                    @if (! $isCommercial)
+                    @if (! $isManualQuote)
                     <section class="rounded-[var(--radius-card)] border border-border bg-surface-card p-5 shadow-[var(--shadow-card)] sm:p-6">
                         <div class="flex items-baseline gap-3">
                             <span class="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">Step 3</span>
@@ -467,7 +472,7 @@
                     @if ($this->calculation?->isNumericEstimate)
                         {{ $this->calculation->displayHeadline }}
                     @elseif ($this->selectedService?->requiresManualQuote())
-                        Priced per visit
+                        Quoted on WhatsApp
                     @else
                         Updates as you answer
                     @endif

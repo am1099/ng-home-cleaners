@@ -314,6 +314,7 @@ class EstimateWizard extends Component
                 'guide_duration_extra_bedroom_hours',
                 'guide_duration_extra_bathroom_hours',
                 'is_active',
+                'quoted_on_whatsapp',
                 'sort_order',
             ])
             ->orderBy('sort_order')

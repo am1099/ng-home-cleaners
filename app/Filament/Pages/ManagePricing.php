@@ -16,6 +16,7 @@ use App\Pricing\PricingConfiguration;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\CanUseDatabaseTransactions;
 use Filament\Pages\Page;
@@ -52,12 +53,11 @@ class ManagePricing extends Page
     public ?array $data = [];
 
     /** @var Collection<int, Service> */
-    public Collection $residentialServices;
+    public Collection $services;
 
     public function mount(): void
     {
-        $this->residentialServices = Service::query()
-            ->whereIn('slug', ['regular-clean', 'deep-clean', 'end-of-tenancy'])
+        $this->services = Service::query()
             ->orderBy('sort_order')
             ->get();
 
@@ -72,6 +72,7 @@ class ManagePricing extends Page
             $data = $this->form->getState();
             $this->persistFormState($data);
             PricingConfiguration::forget();
+            $this->services = Service::query()->orderBy('sort_order')->get();
 
             $this->commitDatabaseTransaction();
         } catch (Halt) {
@@ -211,11 +212,11 @@ class ManagePricing extends Page
     {
         $tabs = [];
 
-        foreach ($this->residentialServices as $service) {
-            $fields = [];
+        foreach ($this->services as $service) {
+            $fields = [$this->quotedOnWhatsAppToggle($service)];
             foreach ([PropertyType::Flat, PropertyType::House, PropertyType::Bungalow] as $type) {
                 $key = $service->id.'_'.$type->value;
-                $fields[] = MoneyInput::make("starting.{$key}", $type->label());
+                $fields[] = $this->pricedMoneyInput("starting.{$key}", $type->label(), $service->id);
             }
 
             $tabs[] = Tab::make($service->name)
@@ -236,19 +237,21 @@ class ManagePricing extends Page
     {
         $tabs = [];
 
-        foreach ($this->residentialServices as $service) {
+        foreach ($this->services as $service) {
             $tabs[] = Tab::make($service->name)
                 ->schema([
                     Section::make()
                         ->columns(3)
                         ->schema([
+                            $this->quotedOnWhatsAppNotice($service),
                             TextInput::make("bedrooms.{$service->id}_included")
                                 ->label('Bedrooms included in starting price')
                                 ->numeric()
                                 ->minValue(0)
                                 ->maxValue(5)
-                                ->required(),
-                            MoneyInput::make("bedrooms.{$service->id}_extra", 'Each extra bedroom'),
+                                ->required(fn (): bool => ! $this->serviceQuotedOnWhatsApp($service->id))
+                                ->visible(fn (): bool => ! $this->serviceQuotedOnWhatsApp($service->id)),
+                            $this->pricedMoneyInput("bedrooms.{$service->id}_extra", 'Each extra bedroom', $service->id),
                         ]),
                 ]);
         }
@@ -263,11 +266,11 @@ class ManagePricing extends Page
     {
         $tabs = [];
 
-        foreach ($this->residentialServices as $service) {
-            $fields = [];
+        foreach ($this->services as $service) {
+            $fields = [$this->quotedOnWhatsAppNotice($service)];
             foreach (RoomModifierType::cases() as $room) {
                 $key = $service->id.'_'.$room->value;
-                $fields[] = MoneyInput::make("rooms.{$key}", $room->label());
+                $fields[] = $this->pricedMoneyInput("rooms.{$key}", $room->label(), $service->id);
             }
 
             $tabs[] = Tab::make($service->name)
@@ -288,11 +291,11 @@ class ManagePricing extends Page
     {
         $tabs = [];
 
-        foreach ($this->residentialServices as $service) {
-            $fields = [];
+        foreach ($this->services as $service) {
+            $fields = [$this->quotedOnWhatsAppNotice($service)];
             foreach (ConditionFlag::cases() as $flag) {
                 $key = $service->id.'_'.$flag->value;
-                $fields[] = MoneyInput::make("conditions.{$key}", $flag->label());
+                $fields[] = $this->pricedMoneyInput("conditions.{$key}", $flag->label(), $service->id);
             }
 
             $tabs[] = Tab::make($service->name)
@@ -321,11 +324,16 @@ class ManagePricing extends Page
             'regular_min_pence' => $settings->regular_min_pence,
             'empty_percent' => (float) bcmul(bcsub((string) $settings->empty_multiplier, '1', 4), '100', 2),
             'furnished_percent' => (float) bcmul(bcsub((string) $settings->furnished_multiplier, '1', 4), '100', 2),
+            'quoted' => [],
             'starting' => [],
             'bedrooms' => [],
             'rooms' => [],
             'conditions' => [],
         ];
+
+        foreach ($this->services as $service) {
+            $state['quoted'][$service->id] = (bool) $service->quoted_on_whatsapp || ! $service->hasStartingPrices();
+        }
 
         foreach (PricingStartingPrice::query()->get() as $row) {
             $key = $row->service_id.'_'.$row->property_type->value;
@@ -369,7 +377,14 @@ class ManagePricing extends Page
             'furnished_multiplier' => bcadd('1', bcdiv($furnishedPercent, '100', 6), 3),
         ]);
 
-        foreach ($this->residentialServices as $service) {
+        foreach ($this->services as $service) {
+            $quoted = (bool) ($data['quoted'][$service->id] ?? false);
+            $service->update(['quoted_on_whatsapp' => $quoted]);
+
+            if ($quoted) {
+                continue;
+            }
+
             foreach ([PropertyType::Flat, PropertyType::House, PropertyType::Bungalow] as $type) {
                 $key = $service->id.'_'.$type->value;
                 PricingStartingPrice::query()->updateOrCreate(
@@ -414,5 +429,36 @@ class ManagePricing extends Page
                 );
             }
         }
+    }
+
+    private function quotedOnWhatsAppToggle(Service $service): Toggle
+    {
+        return Toggle::make("quoted.{$service->id}")
+            ->label('Quoted on WhatsApp')
+            ->helperText('Turn on to hide prices. The quote form will show Quoted on WhatsApp for this service.')
+            ->live()
+            ->inline(false)
+            ->columnSpanFull();
+    }
+
+    private function quotedOnWhatsAppNotice(Service $service): Placeholder
+    {
+        return Placeholder::make("quoted_notice.{$service->id}")
+            ->label('')
+            ->content('This service is quoted on WhatsApp. Turn that off under Starting prices to set amounts.')
+            ->visible(fn (): bool => $this->serviceQuotedOnWhatsApp($service->id))
+            ->columnSpanFull();
+    }
+
+    private function pricedMoneyInput(string $name, string $label, int $serviceId): TextInput
+    {
+        return MoneyInput::make($name, $label)
+            ->required(fn (): bool => ! $this->serviceQuotedOnWhatsApp($serviceId))
+            ->visible(fn (): bool => ! $this->serviceQuotedOnWhatsApp($serviceId));
+    }
+
+    private function serviceQuotedOnWhatsApp(int $serviceId): bool
+    {
+        return (bool) data_get($this->data, "quoted.{$serviceId}");
     }
 }

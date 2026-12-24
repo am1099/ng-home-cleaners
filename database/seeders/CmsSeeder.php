@@ -102,6 +102,7 @@ class CmsSeeder extends Seeder
                 'seo_title' => 'Regular House Cleaning Nottingham | NG Home Cleaners',
                 'seo_description' => 'Weekly or fortnightly regular cleans across Nottingham. Dusting, hoovering, mopping and bathrooms, with a fixed price agreed before we start.',
                 'sort_order' => 1,
+                'quoted_on_whatsapp' => false,
                 'inclusions' => [
                     'Dusting throughout',
                     'Hoovering all floors and carpets',
@@ -124,6 +125,7 @@ class CmsSeeder extends Seeder
                 'seo_title' => 'Deep Cleaning Nottingham | NG Home Cleaners',
                 'seo_description' => 'Deep cleans for Nottingham homes that need a proper reset. Kitchen degreasing, skirting boards, cabinets and limescale included.',
                 'sort_order' => 2,
+                'quoted_on_whatsapp' => false,
                 'inclusions' => [
                     'Everything in a regular clean',
                     'Kitchen and hob degreased',
@@ -147,6 +149,7 @@ class CmsSeeder extends Seeder
                 'seo_title' => 'End of Tenancy Cleaning Nottingham | NG Home Cleaners',
                 'seo_description' => 'End of tenancy cleans across Nottingham, cleaned to inventory standard so agents have less to deduct from your deposit.',
                 'sort_order' => 3,
+                'quoted_on_whatsapp' => false,
                 'inclusions' => [
                     'Everything in a deep clean',
                     'Inside all wardrobes and drawers',
@@ -170,6 +173,7 @@ class CmsSeeder extends Seeder
                 'seo_title' => 'Office and Commercial Cleaning Nottingham | NG Home Cleaners',
                 'seo_description' => 'Small commercial cleaning in Nottingham, evenings and weekends around your opening hours, priced after a short walk-round.',
                 'sort_order' => 4,
+                'quoted_on_whatsapp' => true,
                 'inclusions' => [
                     'Desks, touch points, glass and reception',
                     'Kitchens, washrooms and consumables',

@@ -119,8 +119,8 @@
         <p class="text-2xl font-semibold text-brand-900 transition-all duration-300">{{ $calculation->displayHeadline }}</p>
         <p class="mt-1 text-xs text-ink-muted">{{ $calculation->displayDetail }}</p>
     @elseif ($service?->requiresManualQuote())
-        <p class="text-lg font-semibold text-brand-900">Priced per visit</p>
-        <p class="mt-1 text-xs text-ink-muted">We will quote after a walk-round.</p>
+        <p class="text-lg font-semibold text-brand-900">Quoted on WhatsApp</p>
+        <p class="mt-1 text-xs text-ink-muted">We will confirm this quote on WhatsApp.</p>
     @else
         <p class="text-sm text-ink-muted">Answer a few questions to see your guide estimate.</p>
     @endif

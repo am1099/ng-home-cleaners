@@ -74,7 +74,8 @@ Recent Work placeholders are labelled “Demo placeholder — replace with real 
 
 - [ ] Regular clean: frequency chips visible; weekly “From £” lower than one-off
 - [ ] Deep / end of tenancy: frequency hidden; property status required
-- [ ] Commercial: rooms/extras hidden; “Priced per visit”
+- [ ] Commercial or any Quoted on WhatsApp service: rooms/extras hidden; “Quoted on WhatsApp”
+- [ ] New service appears on Pricing with Quoted on WhatsApp on until prices are saved
 - [ ] Flat → 1 floor; split-level unlocks floors ≥ 2
 - [ ] Sticky estimate updates when bedrooms / extras change (no full-page jump)
 - [ ] Invalid phone / email / NG postcode / past date show errors and scroll into view

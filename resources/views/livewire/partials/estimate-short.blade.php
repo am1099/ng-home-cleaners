@@ -2,7 +2,8 @@
     $settings = $this->siteSettings;
     $service = $this->selectedService;
     $isRegular = (bool) $service?->isRegularClean();
-    $isCommercial = (bool) $service?->requiresManualQuote();
+    $isManualQuote = (bool) $service?->requiresManualQuote();
+    $isOffice = $service?->slug === 'office-commercial';
     $cardClass = 'flex cursor-pointer flex-col justify-center rounded-[var(--radius-md)] border border-border bg-white px-3 py-2.5 text-left transition has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 sm:min-h-[4.75rem] sm:px-4 sm:py-3';
     $area = trim((string) \Illuminate\Support\Str::before((string) $settings->service_area_summary, '('));
     $googleReviewsUrl = filled($settings->google_business_url)
@@ -127,7 +128,7 @@
 
                         <p class="mt-3 text-sm leading-snug text-ink-muted">
                             <span class="mr-1.5 text-brand-700" aria-hidden="true">&#10003;</span>
-                            @if ($isCommercial)
+                            @if ($isOffice)
                                 Includes the kitchen, washrooms and reception.
                             @else
                                 Includes the kitchen and living room.
@@ -292,7 +293,7 @@
                         <aside class="overflow-hidden rounded-2xl bg-[#0e3b36] p-6 text-white shadow-[var(--shadow-card)]" aria-label="Your guide price">
                             <p class="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-white/70">Your guide price</p>
 
-                            @if ($isCommercial)
+                            @if ($isManualQuote)
                                 <p class="ng-display mt-3 text-3xl leading-tight text-white">Quoted on WhatsApp</p>
                             @elseif ($this->priceFigure())
                                 <p class="ng-display mt-2 text-5xl leading-none tracking-tight text-white">{{ $this->priceFigure() }}</p>
@@ -444,8 +445,8 @@
         <div class="px-4 pt-3">
             <div class="min-w-0">
                 <p class="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink-muted">Your price</p>
-                @if ($isCommercial)
-                    <p class="ng-display mt-1 text-xl leading-none text-ink">Quoted</p>
+                @if ($isManualQuote)
+                    <p class="ng-display mt-1 text-xl leading-none text-ink">Quoted on WhatsApp</p>
                 @elseif ($this->priceFigure())
                     <p class="mt-1 flex items-baseline gap-1.5 leading-none text-ink">
                         <span class="ng-display text-[1.85rem] tracking-tight">{{ $this->priceFigure() }}</span>

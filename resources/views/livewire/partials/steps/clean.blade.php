@@ -2,14 +2,14 @@
     $inputClass = 'mt-1 block w-full rounded-[var(--radius-md)] border border-border bg-surface-card px-3 py-2.5 text-sm text-ink shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200';
     $labelClass = 'text-sm font-semibold text-ink';
     $regularServiceId = $this->services->first(fn ($service) => $service->isRegularClean())?->id;
-    $commercialServiceId = $this->services->first(fn ($service) => $service->requiresManualQuote())?->id;
+    $manualQuoteIds = $this->services->filter(fn ($service) => $service->requiresManualQuote())->pluck('id')->values();
 @endphp
 
 <div
     x-data="{
         serviceId: {{ (int) $serviceId }},
         regularId: {{ (int) ($regularServiceId ?? 0) }},
-        commercialId: {{ (int) ($commercialServiceId ?? 0) }},
+        manualQuoteIds: {{ $manualQuoteIds->toJson() }},
     }"
 >
     <h2 class="ng-display text-2xl">Which clean do you need?</h2>
@@ -60,9 +60,9 @@
         @error('frequency') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
     </div>
 
-    <div class="mt-6" x-show="serviceId === commercialId" x-cloak>
-        <x-public.alert variant="info" title="Commercial quote">
-            Commercial premises are quoted after a short walk-round. We will still collect your preferred visit time and contact details.
+    <div class="mt-6" x-show="manualQuoteIds.includes(serviceId)" x-cloak>
+        <x-public.alert variant="info" title="Quoted on WhatsApp">
+            We will confirm this quote on WhatsApp. We will still collect your preferred visit time and contact details.
         </x-public.alert>
     </div>
 </div>

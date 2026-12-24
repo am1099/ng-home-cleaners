@@ -204,7 +204,7 @@ class EstimateWizardTest extends TestCase
         Livewire::test(EstimateWizard::class)
             ->set('detailed', true)
             ->set('serviceId', $commercial->id)
-            ->assertSee('Priced per visit', false);
+            ->assertSee('Quoted on WhatsApp', false);
     }
 
     public function test_invalid_phone_is_rejected(): void

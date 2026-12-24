@@ -141,13 +141,13 @@ app/Pricing/
 7. Frequency discount (regular clean only)
 8. Round to nearest £5
 
-Commercial (`office-commercial`) returns a manual-quote result with no numeric price.
+A service with **Quoted on WhatsApp** turned on, or with no starting prices, returns a manual-quote result with no numeric price. New services start in that mode.
 
 See `docs/pricing-migration-review.md` for the mapping from old bedroom bands.
 
 ### Admin pricing (Filament → Pricing)
 
-One page: **Pricing** (`/admin/pricing`) with tabs — Starting prices, Bedrooms, Extra rooms, Conditions, Frequency, Advanced.
+One page: **Pricing** (`/admin/pricing`) with tabs — Starting prices, Bedrooms, Extra rooms, Conditions, Frequency, Advanced. Every service appears here. Each service has a **Quoted on WhatsApp** toggle that hides its prices and shows that label on the quote form.
 
 Add-ons stay under **Website → Add-ons** (not duplicated).
 

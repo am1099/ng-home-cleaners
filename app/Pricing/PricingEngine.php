@@ -12,7 +12,6 @@ use App\Models\Addon;
 use App\Pricing\Data\CalculationLineItem;
 use App\Pricing\Data\CalculationResult;
 use App\Pricing\Data\EstimateInput;
-use RuntimeException;
 
 class PricingEngine
 {
@@ -30,11 +29,7 @@ class PricingEngine
         $starting = $config->startingPrice($input->service->id, $propertyType);
 
         if (! $starting) {
-            throw new RuntimeException(sprintf(
-                'No starting price for service [%s] and property [%s].',
-                $input->service->slug,
-                $propertyType->value,
-            ));
+            return $this->manualQuoteResult($input);
         }
 
         $range = new PriceRange($starting->min_pence, $starting->max_pence);
@@ -149,8 +144,10 @@ class PricingEngine
             rangeAdjustment: null,
             finalRange: $zero,
             finalSinglePricePence: null,
-            displayHeadline: 'Priced per visit',
-            displayDetail: 'Commercial premises are quoted after a short walk-round.',
+            displayHeadline: 'Quoted on WhatsApp',
+            displayDetail: $input->service->slug === 'office-commercial'
+                ? 'Commercial premises are quoted after a short walk-round.'
+                : 'We will confirm this quote on WhatsApp.',
             isNumericEstimate: false,
             snapshot: [
                 'engine' => 'simplified_v1',

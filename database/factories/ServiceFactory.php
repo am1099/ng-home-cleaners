@@ -27,6 +27,7 @@ class ServiceFactory extends Factory
             'full_description' => fake()->paragraph(),
             'icon' => fake()->randomElement(ServiceIcon::cases()),
             'is_active' => true,
+            'quoted_on_whatsapp' => true,
             'sort_order' => fake()->numberBetween(1, 10),
         ];
     }

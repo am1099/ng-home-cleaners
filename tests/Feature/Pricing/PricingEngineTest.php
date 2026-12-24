@@ -230,7 +230,7 @@ class PricingEngineTest extends TestCase
         ));
 
         $this->assertFalse($result->isNumericEstimate);
-        $this->assertSame('Priced per visit', $result->displayHeadline);
+        $this->assertSame('Quoted on WhatsApp', $result->displayHeadline);
     }
 
     public function test_snapshot_is_stable_after_admin_price_edit(): void

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\PropertyType;
 use App\Enums\ServiceIcon;
 use App\Models\Concerns\HasActiveScope;
+use App\Pricing\PricingConfiguration;
 use App\Support\Media;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,6 +34,7 @@ use Illuminate\Support\Str;
     'seo_title',
     'seo_description',
     'is_active',
+    'quoted_on_whatsapp',
     'sort_order',
 ])]
 class Service extends Model
@@ -44,6 +47,7 @@ class Service extends Model
         return [
             'icon' => ServiceIcon::class,
             'is_active' => 'boolean',
+            'quoted_on_whatsapp' => 'boolean',
             'sort_order' => 'integer',
             'guide_duration_base_hours' => 'decimal:2',
             'guide_duration_extra_bedroom_hours' => 'decimal:2',
@@ -134,7 +138,24 @@ class Service extends Model
 
     public function requiresManualQuote(): bool
     {
-        return $this->slug === 'office-commercial';
+        if ($this->quoted_on_whatsapp) {
+            return true;
+        }
+
+        return ! $this->hasStartingPrices();
+    }
+
+    public function hasStartingPrices(): bool
+    {
+        $config = PricingConfiguration::load();
+
+        foreach (PropertyType::cases() as $type) {
+            if (! $config->startingPrice((int) $this->id, $type)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function pageHeading(): string
